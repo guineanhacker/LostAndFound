@@ -20,6 +20,8 @@
   <div class="col-md-1"><%= f.submit "検索", class: "btn btn-primary w-100", name: nil %></div>
 <% end %>
 
+<p class="text-muted small mb-2"><%= @total %>件<% if @last_page > 1 %>（<%= @page %> / <%= @last_page %>ページ）<% end %></p>
+
 <% if @items.any? %>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
     <% @items.each do |item| %>
@@ -28,4 +30,18 @@
   </div>
 <% else %>
   <p class="text-muted">該当する投稿はありません。</p>
+<% end %>
+
+<% if @last_page > 1 %>
+  <nav class="mt-4" aria-label="ページ">
+    <ul class="pagination justify-content-center flex-wrap">
+      <% (1..@last_page).each do |n| %>
+        <li class="page-item <%= "active" if n == @page %>">
+          <%= link_to n, items_path(q: params[:q].presence, kind: params[:kind].presence, category: params[:category].presence,
+                                    show_resolved: params[:show_resolved].presence, page: n),
+                      class: "page-link", "aria-current": (n == @page ? "page" : nil) %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
 <% end %>

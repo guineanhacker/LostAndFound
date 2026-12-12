@@ -12,6 +12,23 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", text: items(:old_wallet).title, count: 0
   end
 
+  test "list is split into pages of 12" do
+    13.times { |i| Item.create!(kind: "found", title: "テスト#{i}", category: "その他", place: "教室", occurred_on: Date.current) }
+    total = Item.unresolved.count
+
+    get items_url
+    assert_select ".card", 12
+    assert_select "p", text: /#{total}件/
+    assert_select ".pagination .page-link", text: "2"
+
+    get items_url(page: 2)
+    assert_select ".card", total - 12
+
+    get items_url(page: 99)
+    assert_response :success
+    assert_select ".card", total - 12
+  end
+
   test "search by keyword" do
     get items_url, params: { q: "自転車" }
     assert_response :success

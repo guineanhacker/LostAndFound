@@ -1,8 +1,15 @@
 class ItemsController < ApplicationController
   before_action :set_item, only: %i[ show edit update destroy resolve ]
 
+  PER_PAGE = 12
+
   def index
-    @items = Item.search(params).with_attached_photo.order(occurred_on: :desc, created_at: :desc)
+    items = Item.search(params)
+    @total = items.count
+    @last_page = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
+    @page = params[:page].to_i.clamp(1, @last_page)
+    @items = items.with_attached_photo.order(occurred_on: :desc, created_at: :desc)
+                  .limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
   end
 
   def show
