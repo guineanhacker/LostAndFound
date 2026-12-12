@@ -15,11 +15,15 @@
       <dt class="col-sm-3">場所</dt><dd class="col-sm-9"><%= @item.place %></dd>
       <dt class="col-sm-3">特徴</dt><dd class="col-sm-9"><%= simple_format(@item.description.presence || "（なし）") %></dd>
     </dl>
-    <div class="d-flex flex-wrap gap-2" id="item-actions">
-      <%= button_to "解決済みにする", resolve_item_path(@item), method: :patch, class: "btn btn-dark" unless @item.resolved? %>
-      <%= link_to "編集", edit_item_path(@item), class: "btn btn-outline-primary" %>
-      <%= button_to "削除", @item, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "削除しますか？" } } %>
-    </div>
+    <% if owner?(@item) %>
+      <div class="d-flex flex-wrap gap-2" id="item-actions">
+        <%= button_to "解決済みにする", resolve_item_path(@item), method: :patch, class: "btn btn-dark", form: { data: { turbo_confirm: "解決済みにしますか？" } } unless @item.resolved? %>
+        <%= link_to "編集", edit_item_path(@item), class: "btn btn-outline-primary" %>
+        <%= button_to "削除", @item, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "削除しますか？" } } %>
+      </div>
+    <% else %>
+      <p class="small text-muted" id="item-actions">この投稿の編集・削除・解決は、投稿した人だけができます。</p>
+    <% end %>
   </div>
 </div>
 

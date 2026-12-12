@@ -27,8 +27,12 @@ class ItemsTest < ApplicationSystemTestCase
   end
 
   test "marking an item as resolved" do
-    visit item_path(items(:umbrella_lost))
-    click_button "解決済みにする"
+    visit new_item_path(kind: "lost")
+    fill_in "品名", with: "緑の筆箱"
+    select "文房具", from: "種類"
+    fill_in "場所", with: "教室 2-1"
+    click_button "登録する"
+    accept_confirm { click_button "解決済みにする" }
 
     assert_text "解決済みにしました"
     assert_no_button "解決済みにする"
