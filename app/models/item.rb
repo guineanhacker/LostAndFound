@@ -47,11 +47,14 @@ class Item < ApplicationRecord
   end
 
   # 品名・特徴の文字の似ている度合い、場所の一致、日付の近さから点数を付ける（0〜100）
+  # 並べ替えと画面表示で同じ相手を2回計算しないよう、結果を覚えておく
   def match_percent(other)
-    score = similarity(title, other.title) * 60 + similarity(description, other.description) * 20
-    score += 20 if place.include?(other.place) || other.place.include?(place)
-    score -= (other.occurred_on - occurred_on).abs.to_i
-    score.round.clamp(0, 100)
+    (@match_percents ||= {})[other.id] ||= begin
+      score = similarity(title, other.title) * 60 + similarity(description, other.description) * 20
+      score += 20 if same_place?(other)
+      score -= (other.occurred_on - occurred_on).abs.to_i
+      score.round.clamp(0, 100)
+    end
   end
 
   private
@@ -71,8 +74,23 @@ class Item < ApplicationRecord
       (x & y).size.to_f / (x | y).size
     end
 
-    # 日本語でも使えるよう、隣り合う2文字ずつの組で比べる
+    # 「図書館」と「図書館 2階」のように、片方がもう片方を含んでいれば同じ場所とみなす
+    def same_place?(other)
+      a = normalize(place)
+      b = normalize(other.place)
+      a.present? && b.present? && (a.include?(b) || b.include?(a))
+    end
+
+    # 日本語でも使えるよう、隣り合う2文字ずつの組で比べる（1文字だけのときはその文字で比べる）
     def bigrams(text)
-      text.to_s.gsub(/\s+/, "").chars.each_cons(2).map(&:join).to_set
+      chars = normalize(text).chars
+      return chars.to_set if chars.size == 1
+
+      chars.each_cons(2).map(&:join).to_set
+    end
+
+    # 全角・半角、大文字・小文字、ひらがな・カタカナ、空白の違いをそろえる
+    def normalize(text)
+      text.to_s.unicode_normalize(:nfkc).downcase.tr("ぁ-ゖ", "ァ-ヶ").gsub(/\s+/, "")
     end
 end

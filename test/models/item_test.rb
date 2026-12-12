@@ -53,6 +53,18 @@ class ItemTest < ActiveSupport::TestCase
     assert_operator lost.match_percent(items(:umbrella_found)), :>, lost.match_percent(far)
   end
 
+  test "matching ignores width, case, kana and spaces" do
+    lost = Item.create!(kind: "lost", title: "ｉＰｈｏｎｅのけーす", category: "スマホ・電子機器", place: "図書館2階", occurred_on: Date.current)
+    found = Item.create!(kind: "found", title: "iPhoneのケース", category: "スマホ・電子機器", place: "図書館 2階", occurred_on: Date.current)
+    assert_operator lost.match_percent(found), :>=, 80
+  end
+
+  test "one-letter titles can still match" do
+    lost = Item.create!(kind: "lost", title: "鍵", category: "鍵", place: "駐輪場", occurred_on: Date.current)
+    found = Item.create!(kind: "found", title: "鍵", category: "鍵", place: "正門", occurred_on: Date.current)
+    assert_operator lost.match_percent(found), :>=, 60
+  end
+
   test "too old items and resolved items are not matched" do
     old = Item.create!(kind: "found", title: "青い傘", category: "傘", place: "図書館", occurred_on: Date.current - 40)
     assert_not_includes items(:umbrella_lost).matches, old
