@@ -19,6 +19,15 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h5", text: @item.title, count: 0
   end
 
+  test "navigation highlights the current page" do
+    get new_item_url(kind: "found")
+    assert_select ".navbar a.active[aria-current=page]", text: "拾いました"
+    assert_select ".navbar a.active", count: 1
+
+    get root_url
+    assert_select ".navbar a.active", text: "一覧・検索"
+  end
+
   test "new presets the kind" do
     get new_item_url(kind: "found")
     assert_response :success

@@ -15,11 +15,11 @@
   <body class="bg-light">
     <nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
       <div class="container">
-        <a class="navbar-brand" href="/">落とし物マッチング</a>
+        <%= link_to "落とし物マッチング", root_path, class: "navbar-brand" %>
         <div class="navbar-nav">
-          <a class="nav-link" href="/items">一覧・検索</a>
-          <a class="nav-link" href="/items/new?kind=lost">探しています</a>
-          <a class="nav-link" href="/items/new?kind=found">拾いました</a>
+          <%= nav_link "一覧・検索", items_path, active: current_page?(root_path) || current_page?(items_path) %>
+          <%= nav_link "探しています", new_item_path(kind: "lost"), active: current_page?(new_item_path(kind: "lost"), check_parameters: true) %>
+          <%= nav_link "拾いました", new_item_path(kind: "found"), active: current_page?(new_item_path(kind: "found"), check_parameters: true) %>
         </div>
       </div>
     </nav>
