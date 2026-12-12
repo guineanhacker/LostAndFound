@@ -32,7 +32,7 @@
     </div>
     <div class="col-md-4 mb-3">
       <%= form.label :occurred_on, class: "form-label" %>
-      <%= form.date_field :occurred_on, class: "form-control" %>
+      <%= form.date_field :occurred_on, max: Date.current, class: "form-control" %>
     </div>
   </div>
   <div class="mb-3">

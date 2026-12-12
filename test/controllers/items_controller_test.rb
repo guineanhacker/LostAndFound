@@ -42,6 +42,14 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".alert-danger"
   end
 
+  test "future date is rejected" do
+    assert_no_difference("Item.count") do
+      post items_url, params: { item: { kind: "lost", title: "赤い水筒", category: "水筒・弁当箱", place: "体育館", occurred_on: Date.current + 3 } }
+    end
+    assert_response 422
+    assert_select ".alert-danger li", text: /未来の日付/
+  end
+
   test "show, edit and update" do
     get item_url(@item)
     assert_response :success

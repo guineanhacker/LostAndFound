@@ -12,6 +12,7 @@ class Item < ApplicationRecord
   validates :occurred_on, presence: true
   validates :description, length: { maximum: 500 }
   validate :photo_must_be_image
+  validate :occurred_on_cannot_be_in_future
 
   scope :unresolved, -> { where(resolved: false) }
 
@@ -55,6 +56,11 @@ class Item < ApplicationRecord
   end
 
   private
+
+    # まだ来ていない日になくしたり拾ったりはできないので、未来の日付ははじく
+    def occurred_on_cannot_be_in_future
+      errors.add(:occurred_on, "に未来の日付は入れられません") if occurred_on.present? && occurred_on > Date.current
+    end
 
     def photo_must_be_image
       return unless photo.attached?

@@ -53,6 +53,11 @@ class ItemTest < ActiveSupport::TestCase
     assert_operator lost.match_percent(items(:umbrella_found)), :>, lost.match_percent(far)
   end
 
+  test "date cannot be in the future" do
+    assert_not valid_item(occurred_on: Date.current + 1).valid?
+    assert valid_item(occurred_on: Date.current).valid?
+  end
+
   test "too old items and resolved items are not matched" do
     old = Item.create!(kind: "found", title: "青い傘", category: "傘", place: "図書館", occurred_on: Date.current - 40)
     assert_not_includes items(:umbrella_lost).matches, old
