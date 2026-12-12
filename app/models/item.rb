@@ -20,11 +20,24 @@ class Item < ApplicationRecord
     items = items.unresolved unless params[:show_resolved] == "1"
     items = items.where(kind: params[:kind]) if KINDS.key?(params[:kind])
     items = items.where(category: params[:category]) if CATEGORIES.include?(params[:category])
-    if params[:q].present?
-      q = "%#{sanitize_sql_like(params[:q])}%"
-      items = items.where("title LIKE :q OR description LIKE :q OR place LIKE :q", q: q)
+    keywords(params[:q]).each do |word|
+      items = items.where(keyword_condition(word))
     end
     items
+  end
+
+  # スペース（全角も）で区切った言葉を、すべて含む投稿を探す（最大5語）
+  def self.keywords(query)
+    query.to_s.unicode_normalize(:nfkc).split(/\s+/).compact_blank.first(5)
+  end
+
+  # 「すまほ」でも「スマホ」でも見つかるよう、ひらがな・カタカナの両方で探す
+  def self.keyword_condition(word)
+    variants = [ word, word.tr("ぁ-ゖ", "ァ-ヶ"), word.tr("ァ-ヶ", "ぁ-ゖ") ].uniq
+    variants.map do |variant|
+      pattern = "%#{sanitize_sql_like(variant)}%"
+      %i[title description place].map { |column| arel_table[column].matches(pattern, "\\") }.reduce(:or)
+    end.reduce(:or)
   end
 
   def kind_label = KINDS[kind]

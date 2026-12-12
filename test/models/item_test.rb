@@ -39,6 +39,19 @@ class ItemTest < ActiveSupport::TestCase
     assert Item.search({ category: "傘" }).all? { |i| i.category == "傘" }
   end
 
+  test "search with several words and different kana or width" do
+    assert_equal [ items(:key_found) ], Item.search({ q: "自転車　鍵" }).to_a
+    assert_empty Item.search({ q: "自転車 傘" })
+
+    phone = Item.create!(kind: "found", title: "スマホケース", category: "スマホ・電子機器", place: "食堂", occurred_on: Date.current)
+    assert_includes Item.search({ q: "すまほ" }), phone
+    assert_includes Item.search({ q: "ｽﾏﾎ" }), phone
+  end
+
+  test "search keeps percent sign as a normal letter" do
+    assert_empty Item.search({ q: "%" })
+  end
+
   test "matches finds found items of the same category near the date" do
     matches = items(:umbrella_lost).matches
     assert_includes matches, items(:umbrella_found)
