@@ -15,6 +15,12 @@ class ItemTest < ActiveSupport::TestCase
     assert_not valid_item(occurred_on: nil).valid?
   end
 
+  test "database also refuses an item without required columns" do
+    assert_raises(ActiveRecord::NotNullViolation) do
+      Item.new(kind: "lost", title: nil, category: "傘", place: "図書館", occurred_on: Date.current).save!(validate: false)
+    end
+  end
+
   test "kind and category must be from the lists" do
     assert_not valid_item(kind: "stolen").valid?
     assert_not valid_item(category: "宇宙船").valid?

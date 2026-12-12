@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_051016) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_070000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -40,15 +40,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_051016) do
   end
 
   create_table "items", force: :cascade do |t|
-    t.string "kind"
-    t.string "title"
-    t.string "category"
-    t.string "place"
-    t.date "occurred_on"
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.string "category", null: false
+    t.string "place", null: false
+    t.date "occurred_on", null: false
     t.text "description"
     t.boolean "resolved", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["occurred_on"], name: "index_items_on_occurred_on"
+    t.index ["resolved", "kind", "category"], name: "index_items_on_resolved_and_kind_and_category"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
