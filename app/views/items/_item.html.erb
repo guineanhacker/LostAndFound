@@ -1,6 +1,6 @@
 <div id="<%= dom_id item %>" class="card h-100 <%= 'opacity-50' if item.resolved? %>">
   <% if item.photo.attached? %>
-    <%= image_tag item.photo, class: "card-img-top", style: "height: 180px; object-fit: cover;", alt: item.title %>
+    <%= image_tag photo_for(item, :card), class: "card-img-top", style: "height: 180px; object-fit: cover;", alt: item.title, loading: "lazy" %>
   <% end %>
   <div class="card-body">
     <%= item_badges(item) %>

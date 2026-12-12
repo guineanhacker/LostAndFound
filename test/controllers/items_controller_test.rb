@@ -34,6 +34,16 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to item_url(item)
   end
 
+  test "list and detail use resized photos" do
+    post items_url, params: { item: { kind: "found", title: "シルバーのペン", category: "文房具", place: "教室 3-1", occurred_on: Date.current, photo: fixture_file_upload("photo.png", "image/png") } }
+    item = Item.order(:created_at).last
+
+    get items_url
+    assert_select "##{ActionView::RecordIdentifier.dom_id(item)} img[src*='/representations/'][loading=lazy]"
+    get item_url(item)
+    assert_select "img[src*='/representations/']"
+  end
+
   test "invalid item is not created" do
     assert_no_difference("Item.count") do
       post items_url, params: { item: { kind: "lost", title: "", category: "傘", place: "", occurred_on: Date.current } }

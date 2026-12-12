@@ -2,7 +2,9 @@
 <div class="row g-4">
   <div class="col-md-5">
     <% if @item.photo.attached? %>
-      <%= image_tag @item.photo, class: "img-fluid rounded border", alt: @item.title %>
+      <%= link_to url_for(@item.photo), target: "_blank", rel: "noopener" do %>
+        <%= image_tag photo_for(@item, :large), class: "img-fluid rounded border", alt: @item.title %>
+      <% end %>
     <% else %>
       <div class="bg-white border rounded text-muted d-flex align-items-center justify-content-center" style="height: 240px;">写真なし</div>
     <% end %>
